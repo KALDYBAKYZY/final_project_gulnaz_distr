@@ -1,0 +1,16 @@
+Student name: Zhaiylgan Gulnaz
+RUN_ID: CWFB-GULNAZ-RUN01
+Git repository: https://github.com/KALDYBAKYZY/final_project_gulnaz_distr
+Final commit hash: see tag endterm
+Endterm tag: endterm
+Host machine: macOS 26.3, Apple M1 Pro, 16 GB RAM
+Docker / Docker Compose version: Docker version 29.8.2, build 7fc2dff / Docker Compose version v5.6.0
+MinIO endpoint: http://localhost:9000
+S3 bucket name: campus-wallet-gulnaz
+Test start/end time: 2026-12-07 17:11 - 17:17 Asia/Almaty (UTC+5)
+Integration test result: test_upload_backup_loss_and_restore - 1 passed in 1.46s
+Restore test: original and restored SHA-256 identical (52302d06...b3d0ae), cmp passed
+Worker-recovery test result: not part of endterm (final project)
+DB-node failure test result: not part of endterm (final project)
+Load-test result summary: not part of endterm (final project)
+Known limitations: single machine, one DB node, one worker, DB and MinIO not atomic, 5 MiB limit, YugabyteDB container runs as root
