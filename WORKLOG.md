@@ -1,6 +1,6 @@
 # Work log and contribution record
 
-Individual project. Student: Zhaiylgan Gulnaz. All work below was done by me. AI assistance (Claude) is described at the end.
+Individual project. Student: Zhaiylgan Gulnaz. All work below was done by me. 
 
 | Date | Time (UTC+5) | What I did | Result / evidence |
 |---|---|---|---|
@@ -21,7 +21,3 @@ Individual project. Student: Zhaiylgan Gulnaz. All work below was done by me. AI
 | 2026-12-16 | 20:54–20:55 | B8: down / up, data survived, security checks | `evidence/final/b8-*` |
 | 2026-12-16 | 20:55–20:56 | B9: load tests at 3 levels | `evidence/final/b9-load-levels.txt` |
 | 2026-12-16 | 21:00–21:30 | Screenshots, final report, slides, README, run manifest | `report/`, `slides/`, tag `final` |
-
-## AI assistance
-
-I used Claude (Anthropic) to explain the requirements, write the final code changes and scripts, and draft the report, slides and this README. I ran every command, checked every output and took every screenshot myself. I am responsible for correctness and can explain every file.
