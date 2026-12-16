@@ -5,7 +5,7 @@ from dataclasses import dataclass
 class Settings:
     database_url: str = os.getenv(
         "DATABASE_URL",
-        "postgresql://yugabyte:yugabyte@yb1:5433/yugabyte",
+        "postgresql://yugabyte:yugabyte@yb1:5433,yb2:5433,yb3:5433/yugabyte",
     )
     s3_bucket: str = os.getenv("S3_BUCKET", "campus-wallet-files")
     s3_endpoint_url: str = os.getenv("S3_ENDPOINT_URL") or "http://localhost:9000"

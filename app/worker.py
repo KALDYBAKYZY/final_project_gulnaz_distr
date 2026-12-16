@@ -1,11 +1,11 @@
 import hashlib
-import json
 import logging
 import time
 import uuid
 
 from .config import settings
-from .db import connect, init_db, money
+from .db import connect, init_db
+from .receipts import build_receipt
 from .storage import copy_object, get_bytes, put_bytes
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -21,17 +21,7 @@ def generate_one_receipt():
         row = cur.fetchone()
         if not row:
             return False
-        cur.execute("SELECT account_id,direction,amount FROM ledger_entries "
-                    "WHERE transfer_id=%s ORDER BY direction",
-                    (row["transfer_id"],))
-        entries = [{"account_id": str(e["account_id"]), "direction": e["direction"],
-                    "amount": money(e["amount"])} for e in cur.fetchall()]
-        receipt = {
-            "run_id": row["run_id"], "transfer_id": str(row["transfer_id"]),
-            "from_account": str(row["from_account"]), "to_account": str(row["to_account"]),
-            "amount": money(row["amount"]), "ledger": entries,
-        }
-        data = json.dumps(receipt, sort_keys=True, indent=2).encode()
+        data = build_receipt(cur, row["transfer_id"])
         key = f"originals/{settings.run_id}/receipts/{row['transfer_id']}.json"
         digest = put_bytes(key, data)
         cur.execute(
@@ -78,6 +68,8 @@ def fail_job(job_id, message):
     log.error("job failed job=%s error=%s", job_id, message)
 
 def process_job(job):
+    log.info("job claimed job=%s file=%s attempts=%s worker=%s",
+             job["job_id"], job["file_id"], job["attempts"], settings.worker_id)
     try:
         with connect() as conn, conn.cursor() as cur:
             cur.execute("SELECT * FROM files WHERE file_id=%s", (job["file_id"],))
@@ -109,7 +101,8 @@ def process_job(job):
                         "updated_at=now() WHERE file_id=%s",
                         (backup_key, row["file_id"]))
             conn.commit()
-        log.info("backup verified file=%s attempts=%s", row["file_id"], job["attempts"])
+        log.info("backup verified job=%s file=%s attempts=%s worker=%s",
+                 job["job_id"], row["file_id"], job["attempts"], settings.worker_id)
     except Exception as exc:
         fail_job(job["job_id"], f"{type(exc).__name__}: {exc}")
 

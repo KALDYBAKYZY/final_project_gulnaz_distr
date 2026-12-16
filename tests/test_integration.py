@@ -2,6 +2,7 @@ import hashlib
 import os
 import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 
 import boto3
 import httpx
@@ -27,6 +28,15 @@ def account(name, balance):
 def transfer(sender, receiver, amount, key=None):
     return client.post("/transfers", json={"from_account": sender, "to_account": receiver,
         "amount": str(amount)}, headers={**HEADERS, "Idempotency-Key": key or str(uuid.uuid4())})
+
+def parallel_transfer(sender, receiver, amount, key):
+    response = httpx.post(f"{BASE}/transfers", timeout=60,
+        json={"from_account": sender, "to_account": receiver, "amount": str(amount)},
+        headers={**HEADERS, "Idempotency-Key": key})
+    return response.status_code, response.json().get("transfer_id")
+
+def balances():
+    return {a["account_id"]: a["balance"] for a in client.get("/accounts").json()}
 
 def wait_file(file_id, wanted, seconds=45):
     deadline = time.time() + seconds
@@ -90,3 +100,38 @@ def test_upload_backup_loss_and_restore():
     downloaded = client.get(f"/files/{file_id}/download/restored")
     assert downloaded.content == content
     assert hashlib.sha256(downloaded.content).hexdigest() == response.json()["sha256"]
+
+def test_last_balance_race(wallet):
+    _, receiver = wallet
+    sender = account("race", 10)
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        results = list(pool.map(
+            lambda i: parallel_transfer(sender, receiver, 10, f"race-{uuid.uuid4()}"), range(10)))
+    codes = [r[0] for r in results]
+    assert codes.count(201) == 1, codes
+    assert set(codes) <= {201, 409}, codes
+    assert balances()[sender] == "0.00"
+
+def test_same_key_in_parallel(wallet):
+    _, receiver = wallet
+    sender = account("idem", 100)
+    key = f"same-{uuid.uuid4()}"
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(lambda i: parallel_transfer(sender, receiver, 5, key), range(8)))
+    assert len({r[1] for r in results}) == 1, results
+    assert [r[0] for r in results].count(201) == 1, results
+    assert balances()[sender] == "95.00"
+
+def test_receipt_is_deterministic(wallet):
+    sender, receiver = wallet
+    result = transfer(sender, receiver, 2).json()
+    wait_file(result["receipt"]["file_id"], {"BACKED_UP"})
+    check = client.get(f"/transfers/{result['transfer_id']}/receipt/verify").json()
+    assert check["deterministic"] is True
+    assert check["backup_verified"] is True
+    assert check["original_sha256"] == check["catalogue_sha256"]
+
+def test_reconcile_is_correct():
+    report = client.get("/reconcile").json()
+    assert report["ok"] is True, report
+    assert report["total_debit"] == report["total_credit"]

@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS accounts (
     run_id TEXT NOT NULL,
     owner_name TEXT NOT NULL,
     balance NUMERIC(14,2) NOT NULL CHECK (balance >= 0),
+    initial_balance NUMERIC(14,2) NOT NULL CHECK (initial_balance >= 0),
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE(run_id, owner_name)
 );
