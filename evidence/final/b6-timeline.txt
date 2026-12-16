@@ -1,0 +1,3 @@
+20:46:18 kill yb1
+20:47:05 kill yb2
+20:47:54 start yb1 yb2

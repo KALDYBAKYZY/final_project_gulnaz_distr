@@ -1,0 +1,14 @@
+=== Test 1: last-balance race ===
+sender balance 10.00, 20 parallel transfers of 10.00, each with a new key
+status codes: {409: 19, 201: 1}
+requests that needed a database retry: 0
+sender balance after race: 0.00
+receiver balance after race: 10.00
+RACE TEST PASSED
+
+=== Test 2: same idempotency key sent in parallel ===
+20 parallel requests of 5.00 with one key: same-key-228b0854-17e0-43ea-aba3-027fe98bb980
+status codes: {200: 19, 201: 1}
+distinct transfer_id values: 1 -> ['37041118-cd4b-4a47-84fc-ea8dc6609dea']
+sender balance: 95.00 (expected 95.00)
+IDEMPOTENCY TEST PASSED

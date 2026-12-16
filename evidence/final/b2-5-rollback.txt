@@ -1,0 +1,26 @@
+ transfers | ledger | files 
+-----------+--------+-------
+         1 |      2 |     1
+(1 row)
+
+HTTP/1.1 409 Conflict
+{
+    "detail": "Insufficient balance"
+}
+ transfers | ledger | files 
+-----------+--------+-------
+         1 |      2 |     1
+(1 row)
+
+[
+    {
+        "account_id": "7a6a35be-d5d4-4165-8a4b-bc5fd8c0665f",
+        "owner_name": "alice",
+        "balance": "424.50"
+    },
+    {
+        "account_id": "97c03303-15ff-4e83-9a24-50de69c6beb4",
+        "owner_name": "bob",
+        "balance": "175.50"
+    }
+]

@@ -1,0 +1,32 @@
+Tablet Server UUID               RPC Host/Port Heartbeat delay Status   Reads/s  Writes/s Uptime   SST total size  SST uncomp size SST #files      Memory   Broadcast Host/Port 
+06279d6bf6d04f749c982b618ecec51e yb1:9100 0.41s           ALIVE    0.00     0.00     88       216.29 KB       418.75 KB       3               85.48 MB yb1:9100
+d11490dacd424fc4baaeacd6c88f702c yb2:9100 0.60s           ALIVE    12.59    9.59     89       216.29 KB       418.75 KB       3               89.46 MB yb2:9100
+6a027ce51189484f80cfb18b220e1141 yb3:9100 0.55s           ALIVE    25.78    25.78    995      148.57 KB       339.71 KB       2               87.21 MB yb3:9100
+Tablet-UUID                      	Range                                                    	Leader-IP       	Leader-UUID
+21e175d85f6e4cf58bbf8807007ba534 	hash_split: [0x0000, 0xFFFF]                             	yb3:9100        	6a027ce51189484f80cfb18b220e1141
+{
+    "run_id": "CWFB-GULNAZ-RUN01",
+    "ok": true,
+    "checks": {
+        "every_transfer_has_debit_and_credit": true,
+        "total_debit_equals_total_credit": true,
+        "every_balance_matches_ledger": true,
+        "no_negative_balance": true,
+        "money_is_conserved": true,
+        "every_transfer_has_receipt": true
+    },
+    "accounts": 8,
+    "transfers": 325,
+    "total_debit": "93.72",
+    "total_credit": "93.72",
+    "total_balance": "100710.00",
+    "total_initial_balance": "100710.00",
+    "receipt_status": {
+        "BACKED_UP": 322,
+        "RESTORED": 1,
+        "UPLOADED": 2
+    },
+    "bad_transfers": [],
+    "mismatched_accounts": [],
+    "negative_accounts": []
+}

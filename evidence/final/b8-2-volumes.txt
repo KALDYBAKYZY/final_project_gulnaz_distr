@@ -1,0 +1,4 @@
+local     final_project_gulnaz_distr_minio-data
+local     final_project_gulnaz_distr_yb1-data
+local     final_project_gulnaz_distr_yb2-data
+local     final_project_gulnaz_distr_yb3-data

@@ -1,0 +1,39 @@
+{
+    "transfer_id": "c7039f13-cdad-4a36-ac1d-3bda1781c196",
+    "run_id": "CWFB-GULNAZ-RUN01",
+    "idempotency_key": "demo-transfer-001",
+    "from_account": "7a6a35be-d5d4-4165-8a4b-bc5fd8c0665f",
+    "to_account": "97c03303-15ff-4e83-9a24-50de69c6beb4",
+    "amount": "75.50",
+    "status": "RECEIPT_READY",
+    "receipt": {
+        "file_id": "00ece20b-be19-4a19-a04d-6a3806991af8",
+        "run_id": "CWFB-GULNAZ-RUN01",
+        "owner_name": "wallet-service",
+        "original_name": "receipt-c7039f13-cdad-4a36-ac1d-3bda1781c196.json",
+        "file_kind": "RECEIPT",
+        "transfer_id": "c7039f13-cdad-4a36-ac1d-3bda1781c196",
+        "sha256": "a8781424f46b62ecc18d158697dff34efbbb388da4558cc5a5b4b66d26776093",
+        "size_bytes": 496,
+        "status": "RESTORED"
+    }
+}
+{
+    "file": {
+        "file_id": "00ece20b-be19-4a19-a04d-6a3806991af8",
+        "run_id": "CWFB-GULNAZ-RUN01",
+        "owner_name": "wallet-service",
+        "original_name": "receipt-c7039f13-cdad-4a36-ac1d-3bda1781c196.json",
+        "file_kind": "RECEIPT",
+        "transfer_id": "c7039f13-cdad-4a36-ac1d-3bda1781c196",
+        "sha256": "a8781424f46b62ecc18d158697dff34efbbb388da4558cc5a5b4b66d26776093",
+        "size_bytes": 496,
+        "status": "RESTORED"
+    },
+    "backup_job": {
+        "status": "VERIFIED",
+        "worker_id": "worker-2",
+        "attempts": 1,
+        "last_error": null
+    }
+}

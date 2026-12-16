@@ -1,0 +1,15 @@
+/ Fetching status...- Fetching status...[2K
++-----------------------------------------------------------------------------------------+
+|                                        yugabyted                                        |
++-----------------------------------------------------------------------------------------+
+| Status     : Running.                                                                   |
+| YSQL Status: Ready                                                                      |
+| Replication Factor: 3                                                                          |
+| YugabyteDB UI: http://yb1:15433                                                           |
+| JDBC       : jdbc:postgresql://yb1:5433/yugabyte?user=yugabyte&password=yugabyte        |
+| YSQL       : bin/ysqlsh -h yb1  -U yugabyte -d yugabyte                                 |
+| YCQL       : bin/ycqlsh yb1 9042 -u cassandra                                           |
+| Data Dir   : /home/yugabyte/yb_data/data                                                |
+| Log Dir    : /home/yugabyte/yb_data/logs                                                |
+| Universe UUID: 3408ff9f-4bff-4ac6-ae54-94b268f95fb9                                       |
++-----------------------------------------------------------------------------------------+

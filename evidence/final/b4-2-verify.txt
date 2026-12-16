@@ -1,0 +1,12 @@
+{
+    "transfer_id": "c7039f13-cdad-4a36-ac1d-3bda1781c196",
+    "file_id": "00ece20b-be19-4a19-a04d-6a3806991af8",
+    "status": "BACKED_UP",
+    "catalogue_sha256": "a8781424f46b62ecc18d158697dff34efbbb388da4558cc5a5b4b66d26776093",
+    "rebuilt_sha256": "a8781424f46b62ecc18d158697dff34efbbb388da4558cc5a5b4b66d26776093",
+    "original_sha256": "a8781424f46b62ecc18d158697dff34efbbb388da4558cc5a5b4b66d26776093",
+    "backup_sha256": "a8781424f46b62ecc18d158697dff34efbbb388da4558cc5a5b4b66d26776093",
+    "restored_sha256": null,
+    "deterministic": true,
+    "backup_verified": true
+}

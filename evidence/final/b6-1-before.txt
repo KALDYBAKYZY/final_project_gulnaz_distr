@@ -1,0 +1,6 @@
+Master UUID                      	RPC Host/Port        	State    	Role 	Broadcast Host/Port 
+c49c5894f46a4192afd2cb69dcc54b81 	yb1:7100             	ALIVE    	LEADER 	yb1:7100            
+1247e4ce1d2d48f2902bdbc0e5aa9865 	yb2:7100             	ALIVE    	FOLLOWER 	yb2:7100            
+4cd788a75b9f4e15af15241d352d41e7 	yb3:7100             	ALIVE    	FOLLOWER 	yb3:7100            
+Tablet-UUID                      	Range                                                    	Leader-IP       	Leader-UUID
+21e175d85f6e4cf58bbf8807007ba534 	hash_split: [0x0000, 0xFFFF]                             	yb3:9100        	6a027ce51189484f80cfb18b220e1141

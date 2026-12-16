@@ -1,0 +1,16 @@
+Master UUID                      	RPC Host/Port        	State    	Role 	Broadcast Host/Port 
+c49c5894f46a4192afd2cb69dcc54b81 	yb1:7100             	ALIVE    	LEADER 	yb1:7100            
+1247e4ce1d2d48f2902bdbc0e5aa9865 	yb2:7100             	ALIVE    	FOLLOWER 	yb2:7100            
+4cd788a75b9f4e15af15241d352d41e7 	yb3:7100             	ALIVE    	FOLLOWER 	yb3:7100            
+Tablet Server UUID               RPC Host/Port Heartbeat delay Status   Reads/s  Writes/s Uptime   SST total size  SST uncomp size SST #files      Memory   Broadcast Host/Port 
+06279d6bf6d04f749c982b618ecec51e yb1:9100 0.34s           ALIVE    0.00     0.20     85       0 B             0 B             0               69.82 MB yb1:9100
+d11490dacd424fc4baaeacd6c88f702c yb2:9100 0.34s           ALIVE    0.00     0.00     80       0 B             0 B             0               42.45 MB yb2:9100
+6a027ce51189484f80cfb18b220e1141 yb3:9100 0.35s           ALIVE    2.39     0.00     56       0 B             0 B             0               44.85 MB yb3:9100
+{"version":2,"replicationInfo":{"liveReplicas":{"numReplicas":3,"placementBlocks":[{"cloudInfo":{"placementCloud":"cloud1","placementRegion":"datacenter1","placementZone":"rack1"},"minNumReplicas":3}],"placementUuid":"OTFkYzAyY2YtZGNhZC00N2IwLWE5YTQtMmY4NzU1NzljODBl"}},"clusterUuid":"3408ff9f-4bff-4ac6-ae54-94b268f95fb9","universeUuid":"716ec512-b4ba-4322-a0bc-300887f83278"}
+ host | node_type | cloud  |   region    | zone  
+------+-----------+--------+-------------+-------
+ yb1  | primary   | cloud1 | datacenter1 | rack1
+ yb3  | primary   | cloud1 | datacenter1 | rack1
+ yb2  | primary   | cloud1 | datacenter1 | rack1
+(3 rows)
+

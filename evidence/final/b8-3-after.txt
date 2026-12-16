@@ -1,0 +1,68 @@
+[
+    {
+        "account_id": "7a6a35be-d5d4-4165-8a4b-bc5fd8c0665f",
+        "owner_name": "alice",
+        "balance": "424.50"
+    },
+    {
+        "account_id": "97c03303-15ff-4e83-9a24-50de69c6beb4",
+        "owner_name": "bob",
+        "balance": "175.50"
+    },
+    {
+        "account_id": "3f6ec9d7-91bb-4fe8-8fe1-c56905f2e024",
+        "owner_name": "idem-b13f0227-df50-4b11-92b5-b5f37b21c3cb",
+        "balance": "95.00"
+    },
+    {
+        "account_id": "b8166747-8255-43c0-b587-5a24a04efb6d",
+        "owner_name": "idem-receiver-9f6d31b0",
+        "balance": "5.00"
+    },
+    {
+        "account_id": "c44a076b-9bde-4c52-8883-ba0085b26744",
+        "owner_name": "idem-sender-99f0dac6",
+        "balance": "95.00"
+    },
+    {
+        "account_id": "c2e050c8-5f60-4fd3-98bd-04e685c2b194",
+        "owner_name": "poor-aa1b92cc-b9d1-4f3b-82cb-44aa2f9f1d83",
+        "balance": "10.00"
+    },
+    {
+        "account_id": "0fa81ab4-52f6-4940-ae6c-03534e7bb01b",
+        "owner_name": "probe-receiver-1ed2fb53",
+        "balance": "5.80"
+    },
+    {
+        "account_id": "7710ff10-2bf5-497a-9769-edab6291f669",
+        "owner_name": "probe-sender-68fdbf5d",
+        "balance": "99994.20"
+    },
+    {
+        "account_id": "6df4f858-c8ea-47e6-89fa-f1bc1f29d621",
+        "owner_name": "race-eb356a04-f05a-494f-a20a-0a6a017149a7",
+        "balance": "0.00"
+    },
+    {
+        "account_id": "14ed97ce-5ce4-4994-9a75-11fd4a975b92",
+        "owner_name": "race-receiver-9b786353",
+        "balance": "10.00"
+    },
+    {
+        "account_id": "8264dc29-e21a-4995-bb5e-38956922df35",
+        "owner_name": "race-sender-49ae149c",
+        "balance": "0.00"
+    },
+    {
+        "account_id": "39bb3c81-088a-491b-8f9f-b0586cbb2650",
+        "owner_name": "receiver-1f9bb780-51a0-4ccc-af4f-7852922512fb",
+        "balance": "100.00"
+    },
+    {
+        "account_id": "09936cab-eba7-4737-ab7b-f069a252f823",
+        "owner_name": "sender-ac3b3ca3-b42d-4856-b31d-b3539b7465cb",
+        "balance": "965.00"
+    }
+]
+101880.00

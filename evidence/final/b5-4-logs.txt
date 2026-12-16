@@ -1,0 +1,4 @@
+backup-worker-1-1  | 2026-12-16 15:41:59,452 INFO job claimed job=6e937ea9-70e1-4e87-bacd-a87e81540ea3 file=53e4a197-ba8d-4829-8b7a-567bc8489bf3 attempts=1 worker=worker-1
+backup-worker-1-1  | 2026-12-16 15:43:17,475 WARNING completion ignored because another worker owns job=6e937ea9-70e1-4e87-bacd-a87e81540ea3
+backup-worker-2-1  | 2026-12-16 15:42:15,219 INFO job claimed job=6e937ea9-70e1-4e87-bacd-a87e81540ea3 file=53e4a197-ba8d-4829-8b7a-567bc8489bf3 attempts=2 worker=worker-2
+backup-worker-2-1  | 2026-12-16 15:42:35,353 INFO backup verified job=6e937ea9-70e1-4e87-bacd-a87e81540ea3 file=53e4a197-ba8d-4829-8b7a-567bc8489bf3 attempts=2 worker=worker-2

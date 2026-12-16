@@ -1,0 +1,19 @@
+{
+  "amount": "75.50",
+  "from_account": "7a6a35be-d5d4-4165-8a4b-bc5fd8c0665f",
+  "ledger": [
+    {
+      "account_id": "97c03303-15ff-4e83-9a24-50de69c6beb4",
+      "amount": "75.50",
+      "direction": "CREDIT"
+    },
+    {
+      "account_id": "7a6a35be-d5d4-4165-8a4b-bc5fd8c0665f",
+      "amount": "75.50",
+      "direction": "DEBIT"
+    }
+  ],
+  "run_id": "CWFB-GULNAZ-RUN01",
+  "to_account": "97c03303-15ff-4e83-9a24-50de69c6beb4",
+  "transfer_id": "c7039f13-cdad-4a36-ac1d-3bda1781c196"
+}

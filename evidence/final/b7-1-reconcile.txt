@@ -1,0 +1,25 @@
+{
+    "run_id": "CWFB-GULNAZ-RUN01",
+    "ok": true,
+    "checks": {
+        "every_transfer_has_debit_and_credit": true,
+        "total_debit_equals_total_credit": true,
+        "every_balance_matches_ledger": true,
+        "no_negative_balance": true,
+        "money_is_conserved": true,
+        "every_transfer_has_receipt": true
+    },
+    "accounts": 8,
+    "transfers": 583,
+    "total_debit": "96.30",
+    "total_credit": "96.30",
+    "total_balance": "100710.00",
+    "total_initial_balance": "100710.00",
+    "receipt_status": {
+        "BACKED_UP": 582,
+        "RESTORED": 1
+    },
+    "bad_transfers": [],
+    "mismatched_accounts": [],
+    "negative_accounts": []
+}

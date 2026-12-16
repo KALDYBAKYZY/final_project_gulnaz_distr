@@ -1,0 +1,19 @@
+{
+    "file": {
+        "file_id": "53e4a197-ba8d-4829-8b7a-567bc8489bf3",
+        "run_id": "CWFB-GULNAZ-RUN01",
+        "owner_name": "lease",
+        "original_name": "lease-test.txt",
+        "file_kind": "UPLOAD",
+        "transfer_id": null,
+        "sha256": "bcb33ab181a622190de5bcbdaeccf890afcf1a1bf385071afa7119ce5923ccd6",
+        "size_bytes": 42,
+        "status": "BACKED_UP"
+    },
+    "backup_job": {
+        "status": "VERIFIED",
+        "worker_id": "worker-2",
+        "attempts": 2,
+        "last_error": null
+    }
+}

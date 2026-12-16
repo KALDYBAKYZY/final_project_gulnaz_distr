@@ -1,0 +1,34 @@
+=== level=low requests=50 concurrency=5 20:55:08 ===
+{'level': 'low', 'requests': 50, 'concurrency': 5, 'seconds': 2.27, 'requests_per_second': 22.05, 'median_ms': 208.53, 'p95_ms': 333.83, 'p99_ms': 489.58, 'max_ms': 489.58, 'errors': 0, 'status_codes': {'201': 50}}
+=== level=medium requests=200 concurrency=20 20:55:16 ===
+{'level': 'medium', 'requests': 200, 'concurrency': 20, 'seconds': 9.58, 'requests_per_second': 20.88, 'median_ms': 756.53, 'p95_ms': 2065.18, 'p99_ms': 3041.42, 'max_ms': 4208.94, 'errors': 0, 'status_codes': {'201': 200}}
+=== level=high requests=500 concurrency=50 20:55:31 ===
+{'level': 'high', 'requests': 500, 'concurrency': 50, 'seconds': 25.71, 'requests_per_second': 19.45, 'median_ms': 2233.94, 'p95_ms': 5222.1, 'p99_ms': 6711.76, 'max_ms': 10572.88, 'errors': 0, 'status_codes': {'201': 500}}
+=== reconcile after load ===
+{
+    "run_id": "CWFB-GULNAZ-RUN01",
+    "ok": true,
+    "checks": {
+        "every_transfer_has_debit_and_credit": true,
+        "total_debit_equals_total_credit": true,
+        "every_balance_matches_ledger": true,
+        "no_negative_balance": true,
+        "money_is_conserved": true,
+        "every_transfer_has_receipt": true
+    },
+    "accounts": 19,
+    "transfers": 1339,
+    "total_debit": "896.30",
+    "total_credit": "896.30",
+    "total_balance": "401880.00",
+    "total_initial_balance": "401880.00",
+    "receipt_status": {
+        "BACKED_UP": 607,
+        "RESTORED": 1,
+        "PENDING": 436,
+        "UPLOADED": 295
+    },
+    "bad_transfers": [],
+    "mismatched_accounts": [],
+    "negative_accounts": []
+}

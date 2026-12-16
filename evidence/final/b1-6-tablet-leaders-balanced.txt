@@ -1,0 +1,9 @@
+== accounts
+Tablet-UUID                      	Range                                                    	Leader-IP       	Leader-UUID
+21e175d85f6e4cf58bbf8807007ba534 	hash_split: [0x0000, 0xFFFF]                             	yb3:9100        	6a027ce51189484f80cfb18b220e1141
+== transfers
+Tablet-UUID                      	Range                                                    	Leader-IP       	Leader-UUID
+e5281e1b257245029ebd4190daac43da 	hash_split: [0x0000, 0xFFFF]                             	yb1:9100        	06279d6bf6d04f749c982b618ecec51e
+== ledger_entries
+Tablet-UUID                      	Range                                                    	Leader-IP       	Leader-UUID
+0d4c767ee8bc4b6db0bc6ea22f9486e1 	hash_split: [0x0000, 0xFFFF]                             	yb1:9100        	06279d6bf6d04f749c982b618ecec51e
