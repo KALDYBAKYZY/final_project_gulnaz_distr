@@ -16,7 +16,7 @@ Campus Wallet is a small money-transfer system. It keeps money correct when requ
 
 | What | Where |
 |---|---|
-| Final report | `report/Zhaiylgan_Gulnaz_Final_Report.pdf` (and `.docx`) |
+| Final report | `report/Zhaiylgan_Gulnaz_Final_Report.pdf` |
 | Final slides | `slides/Zhaiylgan_Gulnaz_Final_Slides.pdf` |
 | All commands, step by step (B0–B9) | `DEMO.md` |
 | Evidence of every run | `evidence/final/` |

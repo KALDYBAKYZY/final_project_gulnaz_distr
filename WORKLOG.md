@@ -9,7 +9,7 @@ Individual project. Student: Zhaiylgan Gulnaz. All work below was done by me.
 | 2026-12-07 | 17:11–17:17 | Endterm run: upload, backup, loss, restore | `evidence/run_manifest.txt`, test 1 passed |
 | 2026-12-07 | 17:46–18:22 | Endterm report, slides, README, screenshots | `report/`, `slides/`, `evidence/` |
 | 2026-12-08 | — | Endterm pre-defense, tag `endterm` | tag `endterm` |
-| 2026-12-16 | 17:10–18:00 | Read final requirements (B1–B9), planned missing parts | plan in DEMO.md |
+| 2026-12-16 | 17:10–18:00 | Read final requirements (B1–B9), planned missing parts | plan of all steps |
 | 2026-12-16 | 18:00–20:30 | Applied final code changes: multi-host DB URL, retry, reconcile and receipt-verify endpoints, scripts, tests | commit "Final: multi-host DB URL, …" |
 | 2026-12-16 | 20:32–20:36 | B1: grew YugabyteDB from 1 node (RF 1) to 3 nodes (RF 3) | `evidence/final/b1-*` |
 | 2026-12-16 | 20:37–20:38 | B2: accounts, first transfer, rollback test | `evidence/final/b2-*` |

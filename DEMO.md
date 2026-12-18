@@ -1,39 +1,28 @@
-# Campus Wallet — Final Project: все команды по порядку (B0–B9)
+# Campus Wallet — Final Project: all commands, step by step (B0–B9)
 
-Как работать с этим файлом:
-- Копируйте **один блок** → вставляйте в Terminal → ждите конца.
-- Все выводы сами сохраняются в `evidence/final/` (команда `tee`).
-- Присылайте мне вывод после **B1**, после **B5** и в конце (zip). Если где-то ошибка — присылайте сразу.
-- Всё запускается в папке проекта. Если открыли новое окно Terminal, сначала сделайте блок **B0.3** ещё раз.
+How to use this file:
+- Run one block at a time in a terminal and wait until it ends.
+- Every output is saved to `evidence/final/` with `tee`.
+- Run everything in the project folder. If you open a new terminal window, run block **B0.3** again first.
 
 ---
 
-## B0. Подготовка (один раз)
+## B0. Setup (once)
 
-### B0.1 Поставить изменения в код
-
-Положите `final-changes.patch` в папку проекта. Потом:
+### B0.1 Get the code
 
 ```bash
-cd ~/путь/к/final_project_gulnaz_distr
-git status
-git apply --check final-changes.patch && git apply final-changes.patch
-git status
+git clone https://github.com/KALDYBAKYZY/final_project_gulnaz_distr.git
+cd final_project_gulnaz_distr
+git checkout final
+cp .env.example .env
 ```
 
-`git status` должен показать изменённые и новые файлы. Если `git apply --check` пишет ошибку — пришлите мне её. Тогда используйте zip с файлами.
+Set `ADMIN_TOKEN`, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` in `.env`. Do not commit `.env`.
 
-Сохраните изменения в Git:
+### B0.2 Check `.env`
 
-```bash
-git add -A
-git commit -m "Final: multi-host DB URL, transfer retry, reconcile, receipt verify, race/probe/load scripts, tests"
-rm final-changes.patch
-```
-
-### B0.2 Обновить `.env`
-
-Теперь API знает все 3 ноды. Профиль `cluster` включается сам.
+The API must know all 3 nodes. The `cluster` profile must be on.
 
 ```bash
 sed -i '' 's#^DATABASE_URL=.*#DATABASE_URL=postgresql://yugabyte:yugabyte@yb1:5433,yb2:5433,yb3:5433/yugabyte#' .env
@@ -41,7 +30,7 @@ grep -q '^COMPOSE_PROFILES=' .env || echo 'COMPOSE_PROFILES=cluster' >> .env
 grep -E '^(DATABASE_URL|COMPOSE_PROFILES|RUN_ID|S3_BUCKET)=' .env
 ```
 
-### B0.3 Переменные и помощники (в каждом новом окне Terminal)
+### B0.3 Variables and helpers (in every new terminal window)
 
 ```bash
 set -a; source .env; set +a
@@ -56,16 +45,16 @@ balances() { curl -s localhost:8000/accounts | python3 -m json.tool; }
 sql() { docker compose exec -T ${DBNODE:-yb1} bin/ysqlsh -h ${DBNODE:-yb1} -U yugabyte -c "$1"; }
 ```
 
-Что это:
-- `j` — достаёт одно поле из JSON.
-- `acc имя сумма` — создаёт счёт.
-- `pay от кому сумма ключ` — делает перевод и печатает HTTP-код, число попыток и ответ.
-- `balances` — все балансы.
-- `sql "запрос"` — SQL прямо в YugabyteDB.
+What they do:
+- `j` — prints one field from JSON.
+- `acc name amount` — creates an account.
+- `pay from to amount key` — makes a transfer and prints the HTTP code, the number of attempts and the response.
+- `balances` — prints all balances.
+- `sql "query"` — runs SQL in YugabyteDB.
 
-### B0.4 Чистый старт
+### B0.4 Clean start
 
-⚠️ Эта команда удаляет **старые Docker-данные** (базу и MinIO из endterm). Доказательства endterm лежат в Git, они не пострадают. Новая колонка `initial_balance` требует новую базу.
+⚠️ This command deletes the old Docker data (database and MinIO from the endterm). The endterm evidence is in Git (tag `endterm`), so it is safe. The new column `initial_balance` needs a new database.
 
 ```bash
 docker compose --profile cluster down -v
@@ -74,7 +63,7 @@ docker compose build
 
 ---
 
-## B1. YugabyteDB: 1 нода → 3 ноды
+## B1. YugabyteDB: 1 node → 3 nodes
 
 ```bash
 docker compose up -d minio
@@ -85,9 +74,9 @@ until docker compose exec yb1 postgres/bin/pg_isready -U yugabyte -h yb1; do sle
 docker compose exec -T yb1 bin/yugabyted status --base_dir=/home/yugabyte/yb_data | tee evidence/final/b1-1-single-node.txt
 ```
 
-Ждём: 1 нода, Replication Factor = 1.
+Expected: 1 node, Replication Factor = 1.
 
-Добавляем 2 ноды:
+Add 2 nodes:
 
 ```bash
 docker compose up -d yb2
@@ -101,9 +90,9 @@ docker compose exec -T yb1 bin/yb-admin -master_addresses $M get_universe_config
 sql "SELECT host, node_type, cloud, region, zone FROM yb_servers();" | tee -a evidence/final/b1-3-cluster.txt
 ```
 
-Ждём: 3 tablet server ALIVE, 3 master, `numReplicas: 3`. yugabyted сам ставит RF=3, когда приходит третья нода.
+Expected: 3 tablet servers ALIVE, 3 masters, `numReplicas: 3`. yugabyted sets RF = 3 when the third node joins.
 
-Запускаем приложение:
+Start the application:
 
 ```bash
 docker compose up -d api
@@ -113,21 +102,19 @@ sleep 5
 docker compose ps | tee evidence/final/b1-4-compose-ps.txt
 ```
 
-Лидеры по tablet'ам (таблицы уже созданы):
+Tablet leaders (the tables already exist). Wait a few minutes so the load balancer can move the leaders, then run:
 
 ```bash
-for t in accounts transfers ledger_entries; do echo "== $t"; docker compose exec -T yb1 bin/yb-admin -master_addresses $M list_tablets ysql.yugabyte $t; done | tee evidence/final/b1-5-tablet-leaders.txt
+for t in accounts transfers ledger_entries; do echo "== $t"; docker compose exec -T yb1 bin/yb-admin -master_addresses $M list_tablets ysql.yugabyte $t; done | tee evidence/final/b1-6-tablet-leaders-balanced.txt
 ```
 
-Скриншоты:
-- http://localhost:15433 — yugabyted UI: 3 ноды, RF 3 → `evidence/final/b1-ui-nodes.png`
-- http://localhost:17000/tablet-servers — master UI: 3 сервера, у каждого свои лидеры → `evidence/final/b1-master-ui.png`
-
-📩 **Пришлите мне вывод B1.**
+Web UIs (screenshots are in the report):
+- http://localhost:15433 — yugabyted UI: 3 nodes, RF 3
+- http://localhost:17000/tablet-servers — master UI: 3 tablet servers and their leaders
 
 ---
 
-## B2. Счета и первый перевод (атомарный, double-entry)
+## B2. Accounts and the first transfer (atomic, double-entry)
 
 ```bash
 acc alice 500.00 | tee /tmp/alice.json; echo
@@ -137,7 +124,7 @@ export BOB=$(j '["account_id"]' < /tmp/bob.json)
 balances | tee evidence/final/b2-1-accounts-before.txt
 ```
 
-Перевод:
+Transfer:
 
 ```bash
 pay $ALICE $BOB 75.50 demo-transfer-001 | tee evidence/final/b2-2-transfer.txt
@@ -146,9 +133,9 @@ curl -s localhost:8000/ledger/$T1 | python3 -m json.tool | tee evidence/final/b2
 balances | tee evidence/final/b2-4-accounts-after.txt
 ```
 
-Ждём: HTTP 201, 2 записи ledger (DEBIT alice, CREDIT bob), alice 424.50, bob 175.50.
+Expected: HTTP 201, 2 ledger entries (DEBIT alice, CREDIT bob), alice 424.50, bob 175.50.
 
-Откат (rollback): перевод без денег не меняет **ничего**:
+Rollback: a transfer without enough money changes **nothing**:
 
 ```bash
 sql "SELECT (SELECT count(*) FROM transfers) AS transfers, (SELECT count(*) FROM ledger_entries) AS ledger, (SELECT count(*) FROM files) AS files;" | tee evidence/final/b2-5-rollback.txt
@@ -157,13 +144,13 @@ sql "SELECT (SELECT count(*) FROM transfers) AS transfers, (SELECT count(*) FROM
 balances | tee -a evidence/final/b2-5-rollback.txt
 ```
 
-Ждём: HTTP 409. Числа до и после одинаковые. Балансы не изменились.
+Expected: HTTP 409. Row counts before and after are the same. Balances did not change.
 
 ---
 
-## B3. Идемпотентность и гонка
+## B3. Idempotency and the race test
 
-Тот же ключ ещё раз:
+The same key again:
 
 ```bash
 pay $ALICE $BOB 75.50 demo-transfer-001 | tee evidence/final/b3-1-same-key.txt
@@ -171,27 +158,27 @@ echo "first transfer_id: $T1"
 balances | tee -a evidence/final/b3-1-same-key.txt
 ```
 
-Ждём: HTTP **200** (не 201), тот же `transfer_id`, балансы не изменились.
+Expected: HTTP **200** (not 201), the same `transfer_id`, balances did not change.
 
-Гонка за последний баланс + один ключ параллельно:
+Race for the last balance + one key in parallel:
 
 ```bash
 docker compose exec -T api python scripts/race_test.py | tee evidence/final/b3-2-race.txt
 ```
 
-Ждём: `RACE TEST PASSED` (1×201, 19×409, у отправителя 0.00) и `IDEMPOTENCY TEST PASSED` (один transfer_id).
+Expected: `RACE TEST PASSED` (1 × 201, 19 × 409, sender 0.00) and `IDEMPOTENCY TEST PASSED` (one transfer_id).
 
-Сверка:
+Reconciliation:
 
 ```bash
 curl -s localhost:8000/reconcile | python3 -m json.tool | tee evidence/final/b3-3-reconcile.txt
 ```
 
-Ждём: `"ok": true`, все checks = true.
+Expected: `"ok": true`, all checks are true.
 
 ---
 
-## B4. Чек (receipt) и его бэкап
+## B4. Receipt and its backup
 
 ```bash
 sleep 5
@@ -201,9 +188,9 @@ curl -s localhost:8000/files/$RFID | python3 -m json.tool | tee -a evidence/fina
 curl -s localhost:8000/transfers/$T1/receipt/verify | python3 -m json.tool | tee evidence/final/b4-2-verify.txt
 ```
 
-Ждём: статус `RECEIPT_READY`, чек `BACKED_UP`, job `VERIFIED`, `deterministic: true`, `backup_verified: true`. Все hash одинаковые.
+Expected: transfer `RECEIPT_READY`, receipt `BACKED_UP`, job `VERIFIED`, `deterministic: true`, `backup_verified: true`. All hashes are the same.
 
-Сам чек и объекты в MinIO:
+The receipt and the objects in MinIO:
 
 ```bash
 curl -s localhost:8000/files/$RFID/download/original -o evidence/final/receipt-original.json
@@ -211,7 +198,7 @@ cat evidence/final/receipt-original.json
 aws s3 ls s3://$S3_BUCKET/ --recursive | grep -E "$T1|$RFID" | tee evidence/final/b4-3-s3-objects.txt
 ```
 
-Потеря оригинала чека → восстановление:
+Lose the original receipt → restore it:
 
 ```bash
 docker compose exec -T api python scripts/simulate_loss.py "originals/$RUN_ID/receipts/$T1.json" | tee evidence/final/b4-4-receipt-restore.txt
@@ -223,23 +210,23 @@ cmp evidence/final/receipt-original.json evidence/final/receipt-restored.json &&
 curl -s localhost:8000/transfers/$T1/receipt/verify | python3 -m json.tool | tee -a evidence/final/b4-4-receipt-restore.txt
 ```
 
-Ждём: head-object → 404, restore → RESTORED, два hash одинаковые, `RECEIPT RESTORE PASSED`, в verify `original_sha256: null`, а `restored_sha256` = catalogue.
+Expected: head-object → 404, restore → RESTORED, both hashes are the same, `RECEIPT RESTORE PASSED`. In verify, `original_sha256` is `null` and `restored_sha256` equals the catalogue hash.
 
-Скриншот: MinIO console http://localhost:9001 → bucket → `originals/.../receipts/` и `backups/` → `evidence/final/b4-minio.png`
+MinIO console (screenshots are in the report): http://localhost:9001 → bucket → `originals/.../receipts/`, `backups/`, `restored/`.
 
 ---
 
-## B5. Worker завис посреди задачи → другой worker забирает (lease)
+## B5. A worker hangs in the middle of a job → another worker takes it (lease)
 
-Сначала все старые задачи должны быть закончены:
+First, all old jobs must be finished:
 
 ```bash
 curl -s localhost:8000/reconcile | j '["receipt_status"]'
 ```
 
-Там должны быть только `BACKED_UP` и `RESTORED`. Если есть `PENDING` или `UPLOADED` — подождите 10 секунд и проверьте снова.
+There must be only `BACKED_UP` and `RESTORED`. If you see `PENDING` or `UPLOADED`, wait 10 seconds and check again.
 
-Делаем worker медленным (20 с на задачу, lease = 15 с):
+Make the workers slow (20 s per job, lease = 15 s):
 
 ```bash
 export WORKER_DELAY_SECONDS=20
@@ -252,9 +239,9 @@ sleep 4
 docker compose logs --tail 3 backup-worker-1 | tee evidence/final/b5-1-claimed.txt
 ```
 
-Ждём: `job claimed ... attempts=1 worker=worker-1`.
+Expected: `job claimed ... attempts=1 worker=worker-1`.
 
-Замораживаем worker-1 посреди работы и запускаем worker-2:
+Freeze worker-1 in the middle of the job and start worker-2:
 
 ```bash
 echo "$(date +%H:%M:%S) pause worker-1" | tee evidence/final/b5-timeline.txt
@@ -266,9 +253,9 @@ sleep 45
 curl -s localhost:8000/files/$LFID | python3 -m json.tool | tee evidence/final/b5-3-reclaimed.txt
 ```
 
-Ждём: сначала `RUNNING, worker-1, attempts 1`. Потом `VERIFIED, worker-2, attempts 2`.
+Expected: first `RUNNING, worker-1, attempts 1`. Then `VERIFIED, worker-2, attempts 2`.
 
-Размораживаем worker-1. Он пробует закончить старую работу, но получает отказ:
+Unfreeze worker-1. It tries to finish the old job, but the database refuses:
 
 ```bash
 echo "$(date +%H:%M:%S) unpause worker-1" | tee -a evidence/final/b5-timeline.txt
@@ -278,34 +265,32 @@ docker compose logs backup-worker-1 | grep -E "claimed|verified|ignored" | tail 
 docker compose logs backup-worker-2 | grep -E "claimed|verified" | grep -E "$LFID" | tee -a evidence/final/b5-4-logs.txt
 ```
 
-Ждём в логах worker-1: `completion ignored because another worker owns job=...`. Это защита от двойного завершения.
+Expected in the worker-1 log: `completion ignored because another worker owns job=...`. This prevents double completion.
 
-(Вариант с настоящим падением, тоже можно показать на защите: вместо `pause` сделать `docker compose kill backup-worker-1`, а потом `docker compose start backup-worker-1`.)
+Option with a real crash (also good for the live demo): use `docker compose kill backup-worker-1` instead of `pause`, then `docker compose start backup-worker-1`.
 
-Возвращаем нормальную скорость:
+Back to normal speed:
 
 ```bash
 export WORKER_DELAY_SECONDS=0
 docker compose up -d backup-worker-1 backup-worker-2
 ```
 
-📩 **Пришлите мне вывод B2–B5.**
-
 ---
 
-## B6. Отказ нод YugabyteDB (Raft)
+## B6. YugabyteDB node failures (Raft)
 
-Нужно **2 окна Terminal**. В обоих сначала `cd` в папку проекта и блок **B0.3**.
+You need **2 terminal windows**. In both, `cd` to the project folder and run block **B0.3**.
 
-**Окно 1** — probe: перевод каждые 0,5 с, 6 минут:
+**Window 1** — probe: one transfer every 0.5 s for 6 minutes:
 
 ```bash
 docker compose exec -T api python scripts/probe_writes.py 360 | tee evidence/final/b6-probe.txt
 ```
 
-**Окно 2** — делаем отказы. Запускайте блоки по очереди и смотрите на окно 1.
+**Window 2** — failures. Run the blocks one by one and watch window 1.
 
-Лидеры до отказа:
+Leaders before the failure:
 
 ```bash
 docker compose exec -T yb2 bin/yb-admin -master_addresses $M list_all_masters | tee evidence/final/b6-1-before.txt
@@ -313,7 +298,7 @@ docker compose exec -T yb2 bin/yb-admin -master_addresses $M list_tablets ysql.y
 sleep 20
 ```
 
-**Отказ 1 ноды** (жёсткое падение yb1):
+**1 node fails** (hard crash of yb1):
 
 ```bash
 echo "$(date +%H:%M:%S) kill yb1" | tee evidence/final/b6-timeline.txt
@@ -324,9 +309,9 @@ docker compose exec -T yb2 bin/yb-admin -master_addresses $M list_tablets ysql.y
 curl -s localhost:8000/reconcile | j '["ok"]' | tee -a evidence/final/b6-2-one-node-down.txt
 ```
 
-Ждём: yb1 DEAD, лидеры переехали на yb2/yb3, в окне 1 почти все `OK`, reconcile `True`.
+Expected: the yb1 heartbeat delay grows (the master marks it DEAD only after a longer timeout), leaders move to yb2/yb3, window 1 shows mostly `OK`, reconcile is `True`.
 
-**Отказ 2 нод** (большинства больше нет):
+**2 nodes fail** (no majority any more):
 
 ```bash
 echo "$(date +%H:%M:%S) kill yb2" | tee -a evidence/final/b6-timeline.txt
@@ -335,9 +320,9 @@ sleep 40
 curl -s -m 15 -o /dev/null -w "health HTTP %{http_code}\n" localhost:8000/health | tee evidence/final/b6-3-two-nodes-down.txt
 ```
 
-Ждём: в окне 1 идут `FAIL` (503 или ReadTimeout). Одна нода из трёх — не большинство, Raft не может выбрать лидера.
+Expected: window 1 shows `FAIL` (503 or ReadTimeout). One node out of three is not a majority, so Raft cannot elect a leader.
 
-**Восстановление:**
+**Recovery:**
 
 ```bash
 echo "$(date +%H:%M:%S) start yb1 yb2" | tee -a evidence/final/b6-timeline.txt
@@ -348,24 +333,24 @@ docker compose exec -T yb1 bin/yb-admin -master_addresses $M list_tablets ysql.y
 curl -s localhost:8000/reconcile | python3 -m json.tool | tee -a evidence/final/b6-4-recovered.txt
 ```
 
-Ждём: 3 ноды ALIVE, в окне 1 снова `OK`, reconcile `ok: true` (деньги не потерялись).
+Expected: 3 nodes ALIVE, window 1 shows `OK` again, reconcile `ok: true` (no money lost).
 
-Дождитесь, пока окно 1 закончит (6 минут) и напечатает `SUMMARY`. Там будут окна недоступности записи в секундах — это ваши **измеренные результаты**.
+Wait until window 1 ends (6 minutes) and prints `SUMMARY`. It shows the write-unavailable windows in seconds. These are the measured results.
 
 ---
 
-## B7. Сверка + все тесты
+## B7. Reconciliation + all tests
 
 ```bash
 curl -s localhost:8000/reconcile | python3 -m json.tool | tee evidence/final/b7-1-reconcile.txt
 docker compose exec -T api pytest -v tests/ | tee evidence/final/b7-2-integration-suite.txt
 ```
 
-Ждём: `ok: true` и `10 passed`.
+Expected: `ok: true` and `10 passed`.
 
 ---
 
-## B8. Redeploy: данные переживают перезапуск
+## B8. Redeploy: data survives a restart
 
 ```bash
 balances > evidence/final/b8-1-before.txt
@@ -382,9 +367,9 @@ diff evidence/final/b8-1-before.txt evidence/final/b8-3-after.txt && echo 'DATA 
 curl -s localhost:8000/files/$RFID/download/restored | shasum -a 256 | tee -a evidence/final/b8-4-result.txt
 ```
 
-Важно: `down` **без** `-v`. Volumes остаются → данные живы.
+Important: `down` **without** `-v`. The volumes stay, so the data stays.
 
-Безопасность (пароли MinIO не в Git, bucket закрыт):
+Security (MinIO passwords are not in Git, the bucket is private):
 
 ```bash
 git check-ignore .env | tee evidence/final/b8-5-security.txt
@@ -392,35 +377,27 @@ git ls-files | grep -c '^\.env$' | tee -a evidence/final/b8-5-security.txt
 curl -s -o /dev/null -w "anonymous S3 GET -> HTTP %{http_code}\n" "http://localhost:9000/$S3_BUCKET/originals/$RUN_ID/receipts/$T1.json" | tee -a evidence/final/b8-5-security.txt
 ```
 
-Ждём: `.env` в ignore, `0` файлов `.env` в Git, анонимный GET → 403.
+Expected: `.env` is ignored, `0` `.env` files in Git, anonymous GET → 403.
 
 ---
 
-## B9. Нагрузка на 3 уровнях
+## B9. Load test at 3 levels
 
 ```bash
 ./scripts/load_levels.sh
 ```
 
-Уровни: low (50 запросов, 5 параллельно), medium (200 / 20), high (500 / 50). Результат: `evidence/final/b9-load-levels.txt`. В конце сверка должна быть `ok: true`.
+Levels: low (50 requests, 5 in parallel), medium (200 / 20), high (500 / 50). Output: `evidence/final/b9-load-levels.txt`. At the end, reconciliation must be `ok: true`.
 
-Данные о машине для отчёта:
+Machine details for the report (saved in `evidence/final/run_manifest.txt`):
 
 ```bash
-{ sw_vers; sysctl -n machdep.cpu.brand_string; echo "RAM: $(($(sysctl -n hw.memsize)/1024/1024/1024)) GB"; docker --version; docker compose version; docker info --format 'Docker memory: {{.MemTotal}} bytes, CPUs: {{.NCPU}}'; } | tee evidence/final/b9-machine.txt
+{ sw_vers; sysctl -n machdep.cpu.brand_string; echo "RAM: $(($(sysctl -n hw.memsize)/1024/1024/1024)) GB"; docker --version; docker compose version; docker info --format 'Docker memory: {{.MemTotal}} bytes, CPUs: {{.NCPU}}'; }
 ```
 
 ---
 
-## Отправка мне
-
-```bash
-zip -r evidence-final.zip evidence/final
-```
-
-📩 Пришлите `evidence-final.zip`. По нему я напишу отчёт, слайды, README, WORKLOG и run manifest.
-
-## Финал (когда отчёт и слайды готовы)
+## Final commit and tag
 
 ```bash
 git add -A
@@ -431,12 +408,12 @@ git push origin main --tags
 
 ---
 
-## Короткая шпаргалка для live-демо на защите
+## Short plan for the live demo
 
-1. `docker compose ps` — все сервисы работают
+1. `docker compose ps` — all services are running
 2. `pay $ALICE $BOB 10.00 live-001` → 201; `curl -s localhost:8000/ledger/<id>` → DEBIT + CREDIT
-3. `pay $ALICE $BOB 10.00 live-001` ещё раз → 200, тот же id
+3. `pay $ALICE $BOB 10.00 live-001` again → 200, the same id
 4. `curl -s localhost:8000/transfers/<id>/receipt/verify` → deterministic + backup_verified
-5. Worker: `docker compose kill backup-worker-1` → задачу заканчивает worker-2 → `docker compose start backup-worker-1`
-6. БД: `docker compose kill yb1` → перевод всё ещё работает → `docker compose start yb1`
-7. `docker compose down && docker compose up -d` → `balances` и `/reconcile` такие же
+5. Worker: `docker compose kill backup-worker-1` → worker-2 finishes the job → `docker compose start backup-worker-1`
+6. Database: `docker compose kill yb1` → transfers still work → `docker compose start yb1`
+7. `docker compose down && docker compose up -d` → `balances` and `/reconcile` are the same
